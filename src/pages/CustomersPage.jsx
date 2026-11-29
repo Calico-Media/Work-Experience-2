@@ -41,7 +41,6 @@ export default function CustomersPage() {
   }
 
   useEffect(() => {
-    console.log('customers ran')
     load()
   }, [api])
 
