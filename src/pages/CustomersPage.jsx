@@ -41,6 +41,7 @@ export default function CustomersPage() {
   }
 
   useEffect(() => {
+    console.log('customers ran')
     load()
   }, [api])
 
@@ -72,7 +73,7 @@ export default function CustomersPage() {
       {error && <div className="alert alert--error">{error}</div>}
 
       <div className="card">
-        {loading ? (
+        {loading && !rows ? (
           <TableSkeleton rows={10} columns={6} />
         ) : visible.length === 0 ? (
           <EmptyState title="No customers match" body="Try a different status filter." />
@@ -117,7 +118,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} onSaved={() => load()}/>}
     </div>
   )
 }
