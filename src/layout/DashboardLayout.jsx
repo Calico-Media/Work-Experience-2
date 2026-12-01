@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import client from '../api'
 import Sidebar from './Sidebar'
@@ -7,8 +7,6 @@ import { itemForPath, pathForItem } from './navigation'
 
 const DEFAULT_ACCOUNT = 'northwind'
 
-// Adds the current account to any path that needs it. /api/me is per user,
-// not per account, so it goes through untouched.
 function withAccount(path, account) {
   if (path.startsWith('/api/me')) return path
   if (path.includes('account=')) return path
@@ -25,11 +23,12 @@ export default function DashboardLayout() {
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
   const [collapsed, setCollapsed] = useState(false)
 
-  // Small wrapper so pages don't have to know which account is selected.
-  const api = {
+  // Keep the API reference stable between renders.
+  // Recreate it only when the selected account changes.
+  const api = useMemo(() => ({
     get: (path) => client.get(withAccount(path, account)),
     patch: (path, body) => client.patch(path, body),
-  }
+  }), [account])
 
   useEffect(() => {
     let cancelled = false
@@ -41,8 +40,6 @@ export default function DashboardLayout() {
     }
   }, [])
 
-  // The sidebar owns the active item so the highlight moves straight away;
-  // the URL follows. Deep links and the back button go the other way.
   useEffect(() => {
     const target = pathForItem(activeItem)
     if (target !== location.pathname) {
