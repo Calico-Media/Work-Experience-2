@@ -23,7 +23,12 @@ export default function OverviewPage() {
     let cancelled = false
     setCustomers(null)
     setActivity(null)
-    Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
+
+
+    //this is a promise that resolves when both API calls are complete, returning an array of results
+    // this also logs the results to the console for debugging purposes, customers and activity are set to the 
+    // results of the API calls if not cancelled
+    Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {  
       if (cancelled) return
       setCustomers(c)
       setActivity(a)
