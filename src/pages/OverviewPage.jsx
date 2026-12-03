@@ -1,16 +1,39 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import StatCard from '../components/StatCard'
 import { CardSkeleton } from '../components/Skeleton'
 import { formatMoney, formatNumber } from '../utils/format'
 
-// Panels register themselves by living in ./overview/panels. Each module
-// exports a component as default and a `meta` object with a title and order.
-const panelModules = import.meta.glob('./overview/panels/*.jsx', { eager: true })
+const panelDefinitions = [
+  {
+    key: 'signups',
+    title: 'New customers by month',
+    order: 1,
+    span: 2,
+    Component: lazy(() => import('./overview/panels/SignupsPanel')),
+  },
+  {
+    key: 'recent-activity',
+    title: 'Recent activity',
+    order: 2,
+    span: 2,
+    Component: lazy(() => import('./overview/panels/RecentActivityPanel')),
+  },
+  {
+    key: 'plan-mix',
+    title: 'Plan mix',
+    order: 3,
+    Component: lazy(() => import('./overview/panels/PlanMixPanel')),
+  },
+  {
+    key: 'seat-usage',
+    title: 'Largest customers by seats',
+    order: 4,
+    Component: lazy(() => import('./overview/panels/SeatUsagePanel')),
+  },
+]
 
-const panels = Object.values(panelModules)
-  .map((mod) => ({ Component: mod.default, ...mod.meta }))
-  .sort((a, b) => a.order - b.order)
+const panels = [...panelDefinitions].sort((a, b) => a.order - b.order)
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -23,11 +46,13 @@ export default function OverviewPage() {
     let cancelled = false
     setCustomers(null)
     setActivity(null)
+
     Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
       if (cancelled) return
       setCustomers(c)
       setActivity(a)
     })
+
     return () => {
       cancelled = true
     }
@@ -42,7 +67,13 @@ export default function OverviewPage() {
     const mrr = customers.reduce((sum, c) => sum + c.mrr, 0)
     const weekAgo = Date.now() - WEEK_MS
     const eventsThisWeek = activity.filter((e) => new Date(e.timestamp).getTime() >= weekAgo)
-    stats = { active: active.length, trialing: trialing.length, mrr, eventsThisWeek: eventsThisWeek.length }
+
+    stats = {
+      active: active.length,
+      trialing: trialing.length,
+      mrr,
+      eventsThisWeek: eventsThisWeek.length,
+    }
   }
 
   return (
@@ -69,7 +100,13 @@ export default function OverviewPage() {
         {panels.map(({ Component, title, key, span }) => (
           <section className={`panel ${span === 2 ? 'panel--wide' : ''}`} key={key}>
             <h3 className="panel__title">{title}</h3>
-            {loading ? <CardSkeleton lines={4} /> : <Component customers={customers} activity={activity} account={account} />}
+            {loading ? (
+              <CardSkeleton lines={4} />
+            ) : (
+              <Suspense fallback={<CardSkeleton lines={4} />}>
+                <Component customers={customers} activity={activity} account={account} />
+              </Suspense>
+            )}
           </section>
         ))}
       </div>
