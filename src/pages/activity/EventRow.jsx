@@ -59,6 +59,7 @@ function splitMessage(message, actor) {
   return [actor, message.slice(actor.length)]
 }
 
+
 const EventRow = memo(function EventRow({ event, compact }) {
   const date = new Date(event.timestamp)
   const meta = describeType(event.type)
