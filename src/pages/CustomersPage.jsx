@@ -19,7 +19,7 @@ const SORTERS = {
 }
 
 export default function CustomersPage() {
-  const { api } = useOutletContext()
+  const { api, account } = useOutletContext()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -27,22 +27,27 @@ export default function CustomersPage() {
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await api.get('/api/customers')
-      setRows(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
+    let cancelled = false
+
+    async function load() {
+      setLoading(true)
+      setError(null)
+      try {
+        const data = await api.get('/api/customers')
+        if (!cancelled) setRows(data)
+      } catch (err) {
+        if (!cancelled) setError(err.message)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
     load()
-  }, [])  //[api]
+    return () => {
+      cancelled = true
+    }
+  }, [account])
 
   const visible = rows
     .filter((row) => status === 'all' || row.status === status)

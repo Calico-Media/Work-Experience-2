@@ -5,11 +5,11 @@ export default function Dialog({ title, onClose, children, footer }) {
   const openerRef = useRef(null)
 
   useEffect(() => {
-    openerRef.current = document.activeElement //returns the element in the document that currently has keyboard focus
+    openerRef.current = document.activeElement 
     return () => {
       const opener = openerRef.current
       if (opener && opener.isConnected && typeof opener.focus === 'function') {
-        opener.focus()  //returns focus to the element (button has a focus function) that opened the dialog when the dialog is closed
+        opener.focus()  
       }
     }
   }, [])
@@ -37,7 +37,7 @@ export default function Dialog({ title, onClose, children, footer }) {
       className="dialog-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
-          e.preventDefault() // prevents the focus from being lost when the dialog is closed
+          e.preventDefault()  
           onClose()
         }
       }}
