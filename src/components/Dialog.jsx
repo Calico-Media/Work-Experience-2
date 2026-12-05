@@ -17,8 +17,16 @@ export default function Dialog({ title, onClose, children, footer }) {
   }, [onClose])
 
   useEffect(() => {
-    const first = panelRef.current && panelRef.current.querySelector('input, select, button')
-    if (first) first.focus()
+  const trigger = document.activeElement
+
+  const first = panelRef.current && panelRef.current.querySelector('input, select, button')
+  if (first) first.focus()
+
+  return () => {
+    if (trigger instanceof HTMLElement && trigger.isConnected) {
+      trigger.focus()
+    }
+  }
   }, [])
 
   return (
