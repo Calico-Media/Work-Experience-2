@@ -4,8 +4,6 @@ import { Bar } from 'react-chartjs-2'
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
 
-export const meta = { key: 'signups', title: 'New customers by month', order: 1, span: 2 }
-
 const MONTHS = 12
 
 function monthKey(date) {
