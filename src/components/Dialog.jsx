@@ -2,6 +2,17 @@ import React, { useEffect, useRef } from 'react'
 
 export default function Dialog({ title, onClose, children, footer }) {
   const panelRef = useRef(null)
+  const openerRef = useRef(null)
+
+  useEffect(() => {
+    openerRef.current = document.activeElement //returns the element in the document that currently has keyboard focus
+    return () => {
+      const opener = openerRef.current
+      if (opener && opener.isConnected && typeof opener.focus === 'function') {
+        opener.focus()  //returns focus to the element (button has a focus function) that opened the dialog when the dialog is closed
+      }
+    }
+  }, [])
 
   useEffect(() => {
     function onKey(event) {
@@ -22,7 +33,15 @@ export default function Dialog({ title, onClose, children, footer }) {
   }, [])
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className="dialog-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault() // prevents the focus from being lost when the dialog is closed
+          onClose()
+        }
+      }}
+    >
       <div className="dialog" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}>
         <div className="dialog__head">
           <h3 className="dialog__title">{title}</h3>

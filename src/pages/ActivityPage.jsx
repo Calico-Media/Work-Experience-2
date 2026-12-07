@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import moment from 'moment'
 import PageHeader from '../components/PageHeader'
@@ -9,11 +9,30 @@ import { formatNumber } from '../utils/format'
 
 const SEARCH_DELAY_MS = 250
 
+function ActivitySearch({ onSearchChange }) {
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    const timer = setTimeout(() => onSearchChange(query), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [onSearchChange, query])
+
+  return (
+    <input
+      type="search"
+      className="input input--search"
+      placeholder="Search by person, customer or message"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      aria-label="Search activity"
+    />
+  )
+}
+
 export default function ActivityPage() {
   const { api, account } = useOutletContext()
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
-  const [query, setQuery] = useState('')
   const [appliedQuery, setAppliedQuery] = useState('')
   const [type, setType] = useState('all')
   const [density, setDensity] = useState('comfortable')
@@ -31,27 +50,26 @@ export default function ActivityPage() {
     }
   }, [account])
 
-  // Apply the search a beat after the last keystroke rather than on every one.
-  useEffect(() => {
-    const timer = setTimeout(() => setAppliedQuery(query), SEARCH_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [query])
+  const filtered = useMemo(() => {
+    const needle = appliedQuery.trim().toLowerCase()
+    return events.filter((event) => {
+      if (type !== 'all' && event.type !== type) return false
+      if (!needle) return true
+      return (
+        event.message.toLowerCase().includes(needle) ||
+        event.actor.toLowerCase().includes(needle) ||
+        event.target.toLowerCase().includes(needle)
+      )
+    })
+  }, [appliedQuery, events, type])
 
-  const needle = appliedQuery.trim().toLowerCase()
-  const filtered = events.filter((event) => {
-    if (type !== 'all' && event.type !== type) return false
-    if (!needle) return true
-    return (
-      event.message.toLowerCase().includes(needle) ||
-      event.actor.toLowerCase().includes(needle) ||
-      event.target.toLowerCase().includes(needle)
-    )
-  })
-
-  const countsByType = {}
-  for (const event of events) {
-    countsByType[event.type] = (countsByType[event.type] || 0) + 1
-  }
+  const countsByType = useMemo(() => {
+    const counts = {}
+    for (const event of events) {
+      counts[event.type] = (counts[event.type] || 0) + 1
+    }
+    return counts
+  }, [events])
 
   return (
     <div className="page">
@@ -89,14 +107,7 @@ export default function ActivityPage() {
       </div>
 
       <div className="filters">
-        <input
-          type="search"
-          className="input input--search"
-          placeholder="Search by person, customer or message"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search activity"
-        />
+        <ActivitySearch onSearchChange={setAppliedQuery} />
         <div className="chips">
           <button type="button" className={`chip ${type === 'all' ? 'is-active' : ''}`} onClick={() => setType('all')}>
             All
