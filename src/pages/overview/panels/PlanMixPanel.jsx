@@ -1,6 +1,8 @@
 import React from 'react'
 import { PLAN_ORDER } from '../../../utils/format'
 
+export const meta = { key: 'plan-mix', title: 'Plan mix', order: 3 }
+
 export default function PlanMixPanel({ customers }) {
   const counts = PLAN_ORDER.map((plan) => ({
     plan,

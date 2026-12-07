@@ -1,6 +1,8 @@
 import React from 'react'
 import { formatNumber } from '../../../utils/format'
 
+export const meta = { key: 'seat-usage', title: 'Largest customers by seats', order: 4 }
+
 export default function SeatUsagePanel({ customers }) {
   const top = [...customers]
     .filter((c) => c.status !== 'churned')

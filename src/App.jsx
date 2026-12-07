@@ -1,48 +1,17 @@
-import React, { lazy, Suspense } from 'react'
+import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import DashboardLayout from './layout/DashboardLayout'
-import { CardSkeleton } from './components/Skeleton'
-
-const OverviewPage = lazy(() => import('./pages/OverviewPage.jsx'))
-const CustomersPage = lazy(() => import('./pages/CustomersPage.jsx'))
-const ActivityPage = lazy(() => import('./pages/ActivityPage.jsx'))
-
-function PageLoading() {
-  return (
-    <div className="page">
-      <CardSkeleton lines={4} />
-    </div>
-  )
-}
+import OverviewPage from './pages/OverviewPage'
+import CustomersPage from './pages/CustomersPage'
+import ActivityPage from './pages/ActivityPage'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<DashboardLayout />}>
-        <Route
-          path="/"
-          element={
-            <Suspense fallback={<PageLoading />}>
-              <OverviewPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/customers"
-          element={
-            <Suspense fallback={<PageLoading />}>
-              <CustomersPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/activity"
-          element={
-            <Suspense fallback={<PageLoading />}>
-              <ActivityPage />
-            </Suspense>
-          }
-        />
+        <Route path="/" element={<OverviewPage />} />
+        <Route path="/customers" element={<CustomersPage />} />
+        <Route path="/activity" element={<ActivityPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
