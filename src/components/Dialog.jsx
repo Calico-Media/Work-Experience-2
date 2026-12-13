@@ -16,13 +16,29 @@ export default function Dialog({ title, onClose, children, footer }) {
     }
   }, [onClose])
 
-  useEffect(() => {
+   useEffect(() => {
+    // Remember what had focus (the button that opened the dialog) before moving focus inside.
+    const opener = document.activeElement
     const first = panelRef.current && panelRef.current.querySelector('input, select, button')
     if (first) first.focus()
+
+    // Runs once, when the dialog closes: put focus back where the user was.
+    return () => {
+      if (opener && typeof opener.focus === 'function') opener.focus()
+    }
   }, [])
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+        <div
+      className="dialog-backdrop"
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return
+        // Stop the browser moving focus to the page body after the click,
+        // which would undo the focus we put back on the opening button.
+        e.preventDefault()
+        onClose()
+      }}
+    >
       <div className="dialog" role="dialog" aria-modal="true" aria-label={title} ref={panelRef}>
         <div className="dialog__head">
           <h3 className="dialog__title">{title}</h3>
