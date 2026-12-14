@@ -40,7 +40,7 @@ export default function CustomersPage() {
     }
   }
 
-    useEffect(() => {
+  useEffect(() => {
     load()
   }, [api])
 
@@ -117,7 +117,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-           {editing && (
+     {editing && (
         <PlanEditorDialog
           customer={editing}
           api={api}
