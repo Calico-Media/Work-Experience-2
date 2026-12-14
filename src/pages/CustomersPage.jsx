@@ -40,7 +40,8 @@ export default function CustomersPage() {
     }
   }
 
-  useEffect(() => {
+    useEffect(() => {
+    console.log('customers effect ran, api =', api)
     load()
   }, [api])
 
