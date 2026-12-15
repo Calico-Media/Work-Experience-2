@@ -56,11 +56,11 @@ export default function ActivityFeed({ events, compact, total, loading }) {
       </div>
       <div className="card">
         {loading ? (
-          <TableSkeleton rows={12} collumns={3} />
+          <TableSkeleton rows={12} columns={3} />
         ) : filtered.length === 0 ? (
           <EmptyState
           title="No matching events"
-          body={`Nothing in the last ${total} events match your filters.`}
+          body={`Nothing in the last ${total} events matches your filters.`}
           />
         ) : (
           <div className={`feed ${compact ? 'feed--compact' : ''}`}>
