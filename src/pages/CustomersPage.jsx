@@ -41,7 +41,7 @@ export default function CustomersPage() {
   }
 
   useEffect(() => {
-    load()
+    load()            
   }, [api])
 
   const visible = rows
