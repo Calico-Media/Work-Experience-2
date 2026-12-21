@@ -32,6 +32,7 @@ export default function CustomersPage() {
     setError(null)
     try {
       const data = await api.get('/api/customers')
+      console.log("3")
       setRows(data)
     } catch (err) {
       setError(err.message)
@@ -40,8 +41,17 @@ export default function CustomersPage() {
     }
   }
 
+   function handleCustomerUpdated(updatedCustomer) {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === updatedCustomer.id ? updatedCustomer : row
+      )
+    );
+  }
+
   useEffect(() => {
     load()
+    console.log("4")
   }, [api])
 
   const visible = rows
@@ -117,7 +127,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && <PlanEditorDialog customer={editing} onCustomerUpdated={handleCustomerUpdated} api={api} onClose={() => setEditing(null)} />}
     </div>
   )
 }
