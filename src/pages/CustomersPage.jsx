@@ -40,9 +40,17 @@ export default function CustomersPage() {
     }
   }
 
-  useEffect(() => {
-    load()
-  }, [api])
+    useEffect(() => {
+     load()
+    }, [api])
+
+     function handleSave(id, plan, seats) {
+      setRows((previousRows) =>
+       previousRows.map((row) =>
+        row.id === id ? { ...row, plan, seats } : row
+    )
+  )
+}
 
   const visible = rows
     .filter((row) => status === 'all' || row.status === status)
@@ -117,7 +125,14 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && (
+  <PlanEditorDialog
+    customer={editing}
+    api={api}
+    onClose={() => setEditing(null)}
+    onSave={handleSave}
+  />
+)}
     </div>
   )
 }
