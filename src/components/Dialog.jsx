@@ -2,6 +2,15 @@ import React, { useEffect, useRef } from 'react'
 
 export default function Dialog({ title, onClose, children, footer }) {
   const panelRef = useRef(null)
+  const activeFocus = useRef(null);
+
+  useEffect(() => {
+    activeFocus.current = document.activeElement;
+
+    return () => {
+      activeFocus.current?.focus();
+    };
+  }, []);
 
   useEffect(() => {
     function onKey(event) {
@@ -10,12 +19,9 @@ export default function Dialog({ title, onClose, children, footer }) {
     document.addEventListener('keydown', onKey)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    document.activeElement.classList.add('focused')
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previous
-      document.querySelector('.focused').focus()
-      document.querySelector('.focused').classList.remove('focused')
     }
   }, [onClose])
 
