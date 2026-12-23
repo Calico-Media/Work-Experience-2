@@ -32,7 +32,6 @@ export default function CustomersPage() {
     setError(null)
     try {
       const data = await api.get('/api/customers')
-      console.log("3")
       setRows(data)
     } catch (err) {
       setError(err.message)
@@ -51,7 +50,6 @@ export default function CustomersPage() {
 
   useEffect(() => {
     load()
-    console.log("4")
   }, [api])
 
   const visible = rows

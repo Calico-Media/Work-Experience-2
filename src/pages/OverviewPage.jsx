@@ -24,13 +24,11 @@ export default function OverviewPage() {
     setCustomers(null)
     setActivity(null)
     Promise.all([api.get('/api/customers'), api.get('/api/activity')]).then(([c, a]) => {
-      console.log("1")
       if (cancelled) return
       setCustomers(c)
       setActivity(a)
     })
     return () => {
-      console.log("2")
       cancelled = true
     }
   }, [account])
