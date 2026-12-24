@@ -50,6 +50,7 @@ export default function ActivityPage() {
 
   const countsByType = {}
   for (const event of events) {
+    console.log("1")
     countsByType[event.type] = (countsByType[event.type] || 0) + 1
   }
 
