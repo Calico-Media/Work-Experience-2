@@ -41,7 +41,6 @@ export default function CustomersPage() {
   }
 
    function handleCustomerUpdated(updatedCustomer) {
-    console.log("logged")
     setRows((currentRows) =>
       currentRows.map((row) =>
         row.id === updatedCustomer.id ? updatedCustomer : row
