@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import _ from 'lodash'
 import Badge from '../components/Badge'
@@ -42,11 +42,13 @@ export default function CustomersPage() {
 
   useEffect(() => {
     load()
-  }, [api])
+  }, [])
 
-  const visible = rows
-    .filter((row) => status === 'all' || row.status === status)
-    .sort(SORTERS[sortKey])
+  const visible = useMemo(() => {
+    return rows
+      .filter((row) => status === "all" || row.status === status)
+      .sort(SORTERS[sortKey]);
+  }, [rows, status, sortKey]);
 
   return (
     <div className="page">
@@ -117,7 +119,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} onUpdate={data => {setRows((prevRows) => prevRows.map((row) =>row.id === editing.id? { ...row, ...data }: row))}} />}
     </div>
   )
 }
