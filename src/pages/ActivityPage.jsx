@@ -1,8 +1,7 @@
-import React, { memo, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import moment from 'moment'
 import PageHeader from '../components/PageHeader'
-import { TableSkeleton } from '../components/Skeleton'
 import ActivityFeed from './activity/ActivityFeed'
 import { EVENT_TYPES } from './activity/eventTypes'
 import { formatNumber } from '../utils/format'
@@ -11,7 +10,6 @@ export default function ActivityPage() {
   const { api, account } = useOutletContext()
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
-  const [type, setType] = useState('all')
   const [density, setDensity] = useState('comfortable')
 
   useEffect(() => {
@@ -71,13 +69,10 @@ export default function ActivityPage() {
 
       
 
-      <div className="card">
-        {loading ? (
-          <TableSkeleton rows={12} columns={3} />
-        ) : (
-          <ActivityFeed events={events} compact={density === 'compact'} total={events.length} type={type}/>
-        )}
-      </div>
+      
+        
+          <ActivityFeed events={events} compact={density === 'compact'} total={events.length} loading={loading}/>
+        
     </div>
   )
 }

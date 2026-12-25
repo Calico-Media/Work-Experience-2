@@ -223,6 +223,10 @@
   gap: 20px;
 }
 
+.filters{
+  margin-bottom: 20px;
+}
+
 .page-header {
   display: flex;
   align-items: flex-end;
