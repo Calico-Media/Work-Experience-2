@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import _ from 'lodash'
 import Badge from '../components/Badge'
@@ -18,6 +18,9 @@ const SORTERS = {
   createdAt: (a, b) => (a.createdAt < b.createdAt ? 1 : -1),
 }
 
+let customerData = null;
+
+
 export default function CustomersPage() {
   const { api } = useOutletContext()
   const [rows, setRows] = useState([])
@@ -27,18 +30,28 @@ export default function CustomersPage() {
   const [sortKey, setSortKey] = useState('company')
   const [editing, setEditing] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await api.get('/api/customers')
-      setRows(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+
+  const initialRequest = useMemo(() => {
+    if (!customerData) {
+      customerData = api.get("/api/customers").catch((err) => {
+        customerData = null;
+        throw err;
+      });
     }
-  }
+    return customerData;
+  }, [api]);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await initialRequest;
+      setRows(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [initialRequest])
 
   useEffect(() => {
     load()
