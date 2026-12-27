@@ -13,12 +13,21 @@ export default function Dialog({ title, onClose, children, footer }) {
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previous
-    }
+    }       
   }, [onClose])
 
   useEffect(() => {
+    const previousFocus = document.activeElement
+
     const first = panelRef.current && panelRef.current.querySelector('input, select, button')
+
+
     if (first) first.focus()
+
+    return () => {
+      previousFocus?.focus()
+    }  
+
   }, [])
 
   return (
