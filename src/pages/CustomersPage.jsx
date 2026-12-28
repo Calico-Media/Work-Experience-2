@@ -29,21 +29,26 @@ export default function CustomersPage() {
   const [editing, setEditing] = useState(null)
 
 
-  const load = useMemo(async () => {
-    setError(null);
+
+  async function load() {
+    setLoading(true)
+    setError(null)
     try {
-       const data = await api.get('/api/customers')
-      setRows(data);
+      const data = await api.get('/api/customers')
+      setRows(data)
     } catch (err) {
-      setError(err.message);
+      setError(err.message)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [])
+  }
+
 
   useEffect(() => {
-    load
-  }, [])
+    console.log([api]);
+    
+    load()
+  }, [api])
 
   const visible = useMemo(() => {
     return rows

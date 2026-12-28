@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import client from '../api'
 import Sidebar from './Sidebar'
@@ -19,28 +19,28 @@ function withAccount(path, account) {
 export default function DashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-
+  
   const [account, setAccount] = useState(DEFAULT_ACCOUNT)
   const [me, setMe] = useState(null)
   const [activeItem, setActiveItem] = useState(() => itemForPath(location.pathname))
   const [collapsed, setCollapsed] = useState(false)
-
+  
   // Small wrapper so pages don't have to know which account is selected.
-  const api = {
-    get: (path) => client.get(withAccount(path, account)),
-    patch: (path, body) => client.patch(path, body),
-  }
-
+const api = useMemo(() => ({
+  get: (path) => client.get(withAccount(path, account)),
+  patch: (path, body) => client.patch(path, body),
+}), [account])
+  
   useEffect(() => {
     let cancelled = false
     api.get('/api/me').then((user) => {
       if (!cancelled) setMe(user)
-    })
+      })
     return () => {
       cancelled = true
     }
   }, [])
-
+  
   // The sidebar owns the active item so the highlight moves straight away;
   // the URL follows. Deep links and the back button go the other way.
   useEffect(() => {
@@ -49,16 +49,22 @@ export default function DashboardLayout() {
       navigate(target)
     }
   }, [activeItem])
-
+  
   useEffect(() => {
     const current = itemForPath(location.pathname)
     if (current !== activeItem) {
       setActiveItem(current)
     }
   }, [location.pathname])
-
+  
   const accounts = me ? me.accounts : []
-
+  
+const outletContext = useMemo(() => ({
+  api,
+  account,
+  me
+}), [api, account, me])
+  
   return (
     <div className={`shell ${collapsed ? 'shell--collapsed' : ''}`}>
       <Sidebar
@@ -66,7 +72,7 @@ export default function DashboardLayout() {
         collapsed={collapsed}
         onSelect={setActiveItem}
         onToggleCollapse={() => setCollapsed((value) => !value)}
-      />
+        />
       <div className="shell__main">
         <Header
           activeItem={activeItem}
@@ -76,7 +82,7 @@ export default function DashboardLayout() {
           onChangeAccount={setAccount}
         />
         <main className="content">
-          <Outlet context={{ api, account, me }} />
+          <Outlet context={outletContext} />
         </main>
       </div>
     </div>
