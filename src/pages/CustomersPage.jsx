@@ -18,8 +18,6 @@ const SORTERS = {
   createdAt: (a, b) => (a.createdAt < b.createdAt ? 1 : -1),
 }
 
-let customerData = null;
-
 
 export default function CustomersPage() {
   const { api } = useOutletContext()
@@ -31,30 +29,20 @@ export default function CustomersPage() {
   const [editing, setEditing] = useState(null)
 
 
-  const initialRequest = useMemo(() => {
-    if (!customerData) {
-      customerData = api.get("/api/customers").catch((err) => {
-        customerData = null;
-        throw err;
-      });
-    }
-    return customerData;
-  }, [api]);
-
-  const load = useCallback(async () => {
+  const load = useMemo(async () => {
     setError(null);
     try {
-      const data = await initialRequest;
+       const data = await api.get('/api/customers')
       setRows(data);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [initialRequest])
+  }, [])
 
   useEffect(() => {
-    load()
+    load
   }, [])
 
   const visible = useMemo(() => {
@@ -132,7 +120,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} onUpdate={data => {setRows((prevRows) => prevRows.map((row) =>row.id === editing.id? { ...row, ...data }: row))}} />}
+      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} onUpdate={data =>  setRows((prevRows) => prevRows.map((row) =>row.id === data.id ? data : row))} />}
     </div>
   )
 }
