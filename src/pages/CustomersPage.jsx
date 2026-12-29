@@ -40,6 +40,14 @@ export default function CustomersPage() {
     }
   }
 
+   function handleCustomerUpdated(updatedCustomer) {
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === updatedCustomer.id ? updatedCustomer : row
+      )
+    );
+  }
+
   useEffect(() => {
     load()
   }, [api])
@@ -117,7 +125,7 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && <PlanEditorDialog customer={editing} onCustomerUpdated={handleCustomerUpdated} api={api} onClose={() => setEditing(null)} />}
     </div>
   )
 }

@@ -2,6 +2,15 @@ import React, { useEffect, useRef } from 'react'
 
 export default function Dialog({ title, onClose, children, footer }) {
   const panelRef = useRef(null)
+  const activeFocus = useRef(null);
+
+  useEffect(() => {
+    activeFocus.current = document.activeElement;
+
+    return () => {
+      activeFocus.current?.focus();
+    };
+  }, []);
 
   useEffect(() => {
     function onKey(event) {
